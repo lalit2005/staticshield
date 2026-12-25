@@ -4,12 +4,12 @@
 
 ## Protect a single page
 
-Nextjs 11 was released very recently and its brand new `<Script />` tag just works seamlessly with StaticShield.
+The `<Script />` tag of Nextjs 11 and above works seamlessly with StaticShield.
 
 You should just paste a snippet in that page that you want to password protect and add a `staticshield-div`
 to the top level div. That's it. Really!
 
-You can find the snippet in the dashbaord under the `Nextjs` section
+You can find the snippet in the dashboard under the `Nextjs` section
 
 ![image](https://user-images.githubusercontent.com/69138026/159731375-15f33112-a2f9-4213-b8db-f2a4eb4bace5.png)
 
@@ -19,15 +19,9 @@ You can find the snippet in the dashbaord under the `Nextjs` section
 
 And also don't forget to add `staticshield-div` class to the top level `div` of the page.
 
-<Callout type="tip">
-  If your page is very lightweight, includes no heavy javascript, and you are
-  sure that javascript runs before the HTML renders, the `staticshield-div` is
-  not required!
-</Callout>
-
 Finally a password protected Nextjs web page looks like
 
-```js highlight=8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24
+```js
 // pages/secret-page.js
 
 import Script from 'next/script';
@@ -37,7 +31,6 @@ const Page = () => {
     <div className='staticshield-div'>
       <Script
         src='https://staticshield.vercel.app/script.js'
-        data-cap='<CAPTION>'
         data-site-id='<DATA-SITE-ID>'
         strategy='beforeInteractive'></Script>
       <style jsx>{`
@@ -65,11 +58,11 @@ export default Page;
   The CSS part in the snippet can be added to the `styles/global.css` too
 </Callout>
 
-The highlighted part of code snippet is provided by StaticShield and all you have to do is just add that `staticshield-div`
+The part of the code snippet in the head is provided by StaticShield and all you have to do is just add that `staticshield-div`
 class name to the top level div.
 
 <Callout type="info">
-	The `<DATA-SITE-ID>` and `<CAPTION>` fields will be prefilled in the dashbaord. You will just have to copy paste 😍
+	The `<DATA-SITE-ID>` field will be prefilled in the dashboard. You will just have to copy paste 😍
 </Callout>
 
 <Callout type="warning">
@@ -86,7 +79,7 @@ You will have to follow the same steps above to get everything right
 
 A password protected Nextjs app's `_app.js` looks like
 
-```js highlight=9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25
+```js
 // pages/_app.js
 
 import '../styles/globals.css';
@@ -97,7 +90,6 @@ function MyApp({ Component, pageProps }) {
     <div className='staticshield-div'>
       <Script
         src='https://staticshield.vercel.app/script.js'
-        data-cap='<CAPTION>'
         data-site-id='<DATA-SITE-ID>'
         strategy='beforeInteractive'></Script>
       <style jsx>{`

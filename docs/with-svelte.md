@@ -7,13 +7,7 @@
 You should just paste a snippet in that page that you want to password protect and add a `staticshield-div`
 to the top level div. That's it. Really!
 
-<Callout type="tip">
-  If your page is very lightweight, includes no heavy javascript, and you are
-  sure that javascript runs before the HTML renders as shown in the demo video
-  below, the `staticshield-div` is not required!
-</Callout>
-
-You can find the snippet in the dashbaord under the `Svelte` section
+You can find the snippet in the dashboard under the `Svelte` section
 
 ![image](https://user-images.githubusercontent.com/69138026/159731148-88449eca-07b9-4833-a593-b6e5c3226507.png)
 
@@ -21,13 +15,12 @@ And also don't forget to add `staticshield-div` class to the top level `div` of 
 
 Finally a password protected Svelte web page looks like
 
-```html highlight=3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20
+```html
 // src/App.svelte
 
 <svelte:head>
   <script
     data-site-id="<DATA-SITE-ID>"
-    data-cap="<CAPTION>"
     src="https://staticshield.vercel.app/script.js"
   />
   <style>
@@ -59,7 +52,7 @@ Finally a password protected Svelte web page looks like
 </style>
 ```
 
-The highlighted part of code snippet is provided by StaticShield and all you have to do is just add that `staticshield-div`
+The part of the code snippet in the head is provided by StaticShield and all you have to do is just add that `staticshield-div`
 class name to the top level div.
 
 <Callout type="warning">
@@ -77,7 +70,7 @@ You will have to add the same script on the `<head>` of `public/index.html` of t
 
 A password protected Svelte app's `public/index.html` looks like
 
-```html highlight=9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25
+```html
 // public/index.html
 <!DOCTYPE html>
 <html lang="en">
@@ -95,7 +88,6 @@ A password protected Svelte app's `public/index.html` looks like
 
     <script
       data-site-id="<DATA-SITE-ID>"
-      data-cap="<CAPTION>"
       src="https://staticshield.vercel.app/script.js"
     />
     <style>
@@ -116,5 +108,5 @@ A password protected Svelte app's `public/index.html` looks like
 ```
 
 <Callout type="tip">
-	The `<DATA-SITE-ID>` and `<CAPTION>` fields will be prefilled in the dashbaord. You will just have to copy paste 😍
+	The `<DATA-SITE-ID>` field will be prefilled in the dashboard. You will just have to copy paste 😍
 </Callout>

@@ -24,7 +24,7 @@ const frameworks: FrameworkCardProps[] = [
   {
     name: 'Gatsby',
     img: Gatsby,
-    link: '/docs/with/gatsby',
+    link: '/docs/features/framework-agnostic',
   },
   {
     name: 'Nuxt.js',
@@ -39,12 +39,12 @@ const frameworks: FrameworkCardProps[] = [
   {
     name: 'React',
     img: React,
-    link: '/docs/with/react',
+    link: '/docs/features/framework-agnostic',
   },
   {
     name: 'Preact',
     img: Preact,
-    link: '/docs/with/preact',
+    link: '/docs/features/framework-agnostic',
   },
   {
     name: 'Svelte',

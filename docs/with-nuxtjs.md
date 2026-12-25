@@ -7,13 +7,7 @@
 You should just paste a snippet in that page that you want to password protect and add a `staticshield-div`
 to the top level div. That's it. Really!
 
-<Callout type="info">
-  If your page is very lightweight, includes no heavy javascript, and you are
-  sure that javascript runs before the HTML renders as shown in the demo video
-  below, the `staticshield-div` is not required!
-</Callout>
-
-You can find the snippet in the dashbaord under the `NuxtJS` section
+You can find the snippet in the dashboard under the `NuxtJS` section
 
 ![image](https://user-images.githubusercontent.com/69138026/159733249-cb562ef3-fc92-4618-a7ae-577cfbc790fd.png)
 
@@ -21,7 +15,7 @@ And also don't forget to add `staticshield-div` class to the top level `div` of 
 
 Finally a password protected Nuxt.js web page looks like
 
-```js highlight=7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25
+```js
 // pages/protected.vue
 
 <template>
@@ -40,7 +34,6 @@ Finally a password protected Nuxt.js web page looks like
             hid: 'staticshield',
             src: 'https://staticshield.vercel.app/script.js',
             'data-site-id': 'fbe1e7da-d79b-4265-8209-a14f099d838e',
-            'data-cap': 'The password is 123test123',
           },
         ],
       }
@@ -55,7 +48,7 @@ Finally a password protected Nuxt.js web page looks like
 </style>
 ```
 
-The highlighted part of code snippet is provided by StaticShield and all you have to do is just add that `staticshield-div`
+The part of the code snippet in the head is provided by StaticShield and all you have to do is just add that `staticshield-div`
 class name to the top level `div` in `template`.
 
 <Callout type="warning">
@@ -72,7 +65,7 @@ You will have to add the same script on the `<head>` of `layout/default.vue` of 
 
 A password protected Vue app's `layout/default.vue` looks like
 
-```js highlight=10,11,12,13,14,15,16,17,18,19,20,21,22,23,24
+```js
 // layout/default.vue
 
 <template>
@@ -91,7 +84,6 @@ export default {
           hid: 'staticshield',
           src: 'https://staticshield.vercel.app/script.js',
           'data-site-id': '<DATA-SITE-ID>',
-          'data-cap': '<CAPTION>',
         },
       ],
     }
@@ -118,5 +110,5 @@ export default {
 ```
 
 <Callout type="tip">
-	The `<DATA-SITE-ID>` and `<CAPTION>` fields will be prefilled in the dashbaord. You will just have to copy paste 😍
+	The `<DATA-SITE-ID>` field will be prefilled in the dashboard. You will just have to copy paste 😍
 </Callout>

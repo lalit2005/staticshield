@@ -1,8 +1,8 @@
 import { Code, Lock, Zap, Server, Clock } from '@geist-ui/react-icons';
 import Shield from '@/components/Shield';
-import { NavBarProps } from 'types/interfaces';
+import { FeatureProps } from 'types/interfaces';
 
-const features: NavBarProps[] = [
+const features: FeatureProps[] = [
   {
     feature:
       "Password protect any website only with a single line of code. That's it, really!!",
@@ -30,7 +30,7 @@ const features: NavBarProps[] = [
   },
   {
     feature:
-      'StaticShield hashes and encrypts data multiple times so that your data stays highly secure',
+      'StaticShield never stores your site password in plain text, only a salted bcrypt hash of it',
     children: <Lock />,
   },
 ];

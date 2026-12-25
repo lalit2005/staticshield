@@ -1,5 +1,5 @@
-import { Button, Page, Text, Link } from '@geist-ui/react';
-import { useUser } from '@auth0/nextjs-auth0';
+import { Button, Page, Text } from '@geist-ui/react';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
@@ -13,17 +13,13 @@ import Banner from '../public/frameworks.png';
 import Footer from '@/components/Footer';
 
 export default function Home() {
-  const { user } = useUser();
+  const { status } = useSession();
   const router = useRouter();
   const [isEmbedVideoVisible, setIsEmbedVideoVisible] =
     useState<boolean>(false);
   useEffect(() => {
-    router.prefetch('/dashboard');
-  }, [router]);
-
-  if (user) {
-    router.push('/dashboard');
-  }
+    if (status === 'authenticated') router.push('/dashboard');
+  }, [router, status]);
 
   return (
     <div className='text-center text-gray-900 bg-gray-50'>
@@ -37,19 +33,20 @@ export default function Home() {
           </title>
           <link rel='icon' href='/staticshield.png' />
         </Head>
-        <div className='mx-auto mt-16'>
+        <div className='flex justify-center mt-16'>
           <Image
             src={Logo}
             alt=''
-            width='160px'
-            height='160px'
+            width={160}
+            height={160}
             placeholder='blur'
             priority={true}
           />
         </div>
         <Text
           className='!font-extrabold mt-12 text-5xl sm:text-7xl bg-gradient-to-r from-black via-gray-600 to-gray-500 !text-transparent bg-clip-text'
-          h1>
+          h1
+        >
           Static
           <span className='px-2 bg-gray-900 rounded-xl text-gray-50'>
             Shield
@@ -61,18 +58,18 @@ export default function Home() {
             password protect
           </span>{' '}
           <br />
-          your static and dyanmic sites.
+          your static and dynamic sites.
         </Text>
 
         <div className='mt-12'>
-          <Link href='/signup'>
-            <Button
-              size='large'
-              type='success'
-              className='!inline-block ml-2 !shadow-md'>
-              Get Started &rarr;
-            </Button>
-          </Link>
+          <Button
+            size='large'
+            type='success'
+            className='!inline-block ml-2 !shadow-md'
+            onClick={() => router.push('/login')}
+          >
+            Get Started &rarr;
+          </Button>
         </div>
         <div className='mt-32'>
           <h2 className='mb-12 text-4xl font-extrabold'>
@@ -80,16 +77,14 @@ export default function Home() {
           </h2>
           <div
             style={{ position: 'relative', paddingBottom: '62.5%', height: 0 }}
-            className='!max-w-5xl !mx-10'>
+            className='!max-w-5xl !mx-10'
+          >
             {isEmbedVideoVisible ? (
               <iframe
                 className='shadow-2xl rounded-2xl'
-                src={process.env.NEXT_PUBLIC_LOOM_ID}
+                src='https://www.loom.com/embed/d591d8f7bc784fc89240993e660f6898'
+                title='StaticShield demo'
                 frameBorder={0}
-                // @ts-ignore
-                webkitallowfullscreen
-                // @ts-ignore
-                mozallowfullscreen
                 allowFullScreen
                 style={{
                   position: 'absolute',
@@ -104,7 +99,8 @@ export default function Home() {
                 className='transition-all duration-300 cursor-pointer opacity-70 hover:opacity-100'
                 onClick={() => {
                   setIsEmbedVideoVisible(true);
-                }}>
+                }}
+              >
                 <Image src={Thumbnail} alt='View the demo' />
               </div>
             )}
@@ -115,12 +111,9 @@ export default function Home() {
           <div className='flex flex-wrap'>
             {features.map((feature) => {
               return (
-                <FeatureCard
-                  key={feature.feature}
-                  feature={feature.feature}
-                  // eslint-disable-next-line react/no-children-prop
-                  children={feature.children}
-                />
+                <FeatureCard key={feature.feature} feature={feature.feature}>
+                  {feature.children}
+                </FeatureCard>
               );
             })}
           </div>
@@ -141,11 +134,13 @@ export default function Home() {
           </h2>
         </div>
         <div className='mx-auto my-5'>
-          <Link href='/signup'>
-            <Button type='secondary' size='large'>
-              Sign up now
-            </Button>
-          </Link>
+          <Button
+            type='secondary'
+            size='large'
+            onClick={() => router.push('/login')}
+          >
+            Sign up now
+          </Button>
         </div>
       </div>
       <Footer />

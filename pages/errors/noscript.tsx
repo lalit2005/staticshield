@@ -1,5 +1,6 @@
 import Navbar from '@/components/Navbar';
-import { Text, Link } from '@geist-ui/react';
+import { Text } from '@geist-ui/react';
+import AppLink from '@/components/AppLink';
 import Footer from '@/components/Footer';
 
 export default function NoScriptError() {
@@ -21,13 +22,9 @@ export default function NoScriptError() {
           <p>
             Staticshield checks for the valid token, verifies it and redirects
             to login page using Javascript. Please visit{' '}
-            <Link
-              icon
-              color
-              target='__blank'
-              href='https://enablejavascript.io/#chrome'>
+            <AppLink color href='https://www.enablejavascript.io/'>
               enablejavascript.io
-            </Link>
+            </AppLink>{' '}
             to learn how to enable Javascript in your preferred browser
           </p>
         </div>

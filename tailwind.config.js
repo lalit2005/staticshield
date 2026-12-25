@@ -1,19 +1,13 @@
 const colors = require('tailwindcss/colors');
 
 module.exports = {
-  mode: 'jit',
-  purge: ['./pages/**/*.{js,ts,jsx,tsx}', './components/**/*.{js,ts,jsx,tsx}'],
-  darkMode: false, // or 'media' or 'class'
+  content: [
+    './pages/**/*.{js,ts,jsx,tsx}',
+    './components/**/*.{js,ts,jsx,tsx}',
+    './lib/**/*.{ts,tsx}',
+  ],
   theme: {
-    extend: {
-      colors: {
-        gray: colors.blueGray,
-        warmgray: colors.trueGray,
-      },
-    },
+    extend: { colors: { gray: colors.slate, warmgray: colors.neutral } },
   },
-  variants: {
-    extend: {},
-  },
-  plugins: [],
+  plugins: [require('@tailwindcss/typography')],
 };

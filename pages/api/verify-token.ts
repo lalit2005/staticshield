@@ -1,52 +1,23 @@
-import { NextApiRequest, NextApiResponse } from 'next';
-import jwt from 'jsonwebtoken';
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { toOrigin, verifyToken } from '@/lib/server/token';
 
+// Called by script.js from the protected site. CORS is set in next.config.js.
 export default function handler(
   req: NextApiRequest,
-  res: NextApiResponse<{ invalidtoken: boolean; expired: boolean }>
+  res: NextApiResponse<{ invalidtoken: boolean; expired: boolean }>,
 ) {
-  const { token } = req.query;
-  console.log(token);
-  try {
-    let decryptedToken = token
-      .toString()
-      .split('')
-      .reverse()
-      .join('')
-      .split(process.env.TOKEN_SECRET)
-      .join('.');
-    console.log(decryptedToken);
-    const payload: any = jwt.verify(decryptedToken, process.env.JWT_TOKEN);
-    console.log(payload);
-    if (
-      new URL(`https://${payload.siteUrl}`).origin !==
-      new URL(req.headers.referer).origin
-    ) {
-      res.json({
-        invalidtoken: true,
-        expired: false,
-      });
-      return;
-    }
-    res.json({
-      invalidtoken: false,
-      expired: false,
-    });
-    return;
-  } catch (error) {
-    console.log(error.message);
-    if (error.message == 'jwt expired') {
-      res.json({
-        invalidtoken: false,
-        expired: true,
-      });
-      return;
-    } else {
-      res.json({
-        invalidtoken: true,
-        expired: false,
-      });
-      return;
-    }
-  }
+  res.setHeader('Cache-Control', 'no-store');
+
+  // Browsers send Origin on this cross-origin request even when the site's
+  // referrer policy removes Referer. With neither, the token is not accepted.
+  const origin = toOrigin(req.headers.origin ?? req.headers.referer);
+  const result = verifyToken(
+    String(req.query.token ?? ''),
+    String(req.query.siteId ?? ''),
+    origin,
+  );
+  res.json({
+    invalidtoken: result === 'invalid',
+    expired: result === 'expired',
+  });
 }

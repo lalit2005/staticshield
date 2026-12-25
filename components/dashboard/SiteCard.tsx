@@ -1,51 +1,32 @@
 import { Card, Text, Dot } from '@geist-ui/react';
-import { SiteCardProps } from 'types/interfaces';
 import NextLink from 'next/link';
+import type { SiteRecord } from 'types/interfaces';
 
-export default function SiteCard(props: SiteCardProps) {
-  const {
-    site_desc,
-    site_url,
-    site_name,
-    id: siteId,
-    is_login_blocked: isLoginBlocked,
-  } = props;
-
-  let shortenedSiteDesc: string;
-  if (site_desc?.length > 100) {
-    shortenedSiteDesc = site_desc?.substr(0, 150) + '…';
-  } else {
-    shortenedSiteDesc = site_desc;
-  }
+export default function SiteCard({ site }: { site: SiteRecord }) {
+  const { site_desc, site_url, site_name, id, is_login_blocked } = site;
+  const description =
+    site_desc.length > 150 ? `${site_desc.slice(0, 150)}…` : site_desc;
 
   return (
-    <div>
-      <NextLink href={'/site/' + siteId}>
-        <Card
-          hoverable
-          className='min-h-[40px] lg:max-w-md max-w-2xl cursor-pointer'>
-          <Text h3 className='-mb-1 font-bold'>
-            <Dot
-              type={isLoginBlocked ? 'error' : 'success'}
-              className='relative mx-2 bottom-1'
-              title={
-                isLoginBlocked
-                  ? `Logins to ${site_name} have been blocked`
-                  : `Logins to ${site_name} have been enabled`
-              }
-            />
-            {site_name}
-          </Text>
-          <Text small type='secondary'>
-            {site_url}
-          </Text>
-          <div className='flex items-center'>
-            <Text className=' !text-gray-700'>
-              {shortenedSiteDesc || 'No description ¯\\_(ツ)_/¯'}
-            </Text>
-          </div>
-        </Card>
-      </NextLink>
-    </div>
+    <NextLink href={`/site/${id}`} className='block'>
+      <Card hoverable className='min-h-[40px] lg:max-w-md max-w-2xl'>
+        <Text h3 className='-mb-1 font-bold'>
+          <Dot
+            type={is_login_blocked ? 'error' : 'success'}
+            className='relative mx-2 bottom-1'
+            title={`Logins to ${site_name} have been ${
+              is_login_blocked ? 'blocked' : 'enabled'
+            }`}
+          />
+          {site_name}
+        </Text>
+        <Text small type='secondary'>
+          {site_url}
+        </Text>
+        <Text className=' !text-gray-700'>
+          {description || 'No description ¯\\_(ツ)_/¯'}
+        </Text>
+      </Card>
+    </NextLink>
   );
 }

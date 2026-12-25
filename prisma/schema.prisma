@@ -1,0 +1,91 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+// The real connection is made in lib/server/prisma.ts through the libSQL adapter.
+datasource db {
+  provider = "sqlite"
+  url      = "file:./unused.db"
+}
+
+model Account {
+  id                       String  @id @default(cuid())
+  userId                   String
+  type                     String
+  provider                 String
+  providerAccountId        String
+  refresh_token            String?
+  refresh_token_expires_in Int?
+  access_token             String?
+  expires_at               Int?
+  token_type               String?
+  scope                    String?
+  id_token                 String?
+  session_state            String?
+  user                     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  sites         Site[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Site {
+  id                  String    @id @default(uuid())
+  created_at          DateTime  @default(now())
+  updated_at          DateTime  @updatedAt
+  user_id             String
+  user                User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  site_name           String
+  /// Host only (plus port if there is one), without a protocol or path.
+  site_url            String
+  site_desc           String    @default("")
+  password_hash       String
+  /// How long a login lasts, in days.
+  max_login_duration  Int
+  is_login_blocked    Boolean   @default(false)
+  no_of_logins        Int       @default(0)
+  no_of_failed_logins Int       @default(0)
+  last_login          DateTime?
+  cap                 String    @default("")
+  title               String    @default("")
+  logo_url            String    @default("")
+
+  @@index([user_id])
+}
+
+model RateLimit {
+  key          String @id
+  window_start Int
+  count        Int
+
+  @@index([window_start])
+}

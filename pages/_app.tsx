@@ -1,84 +1,68 @@
 import '@fontsource/inter/variable.css';
 import '@fontsource/ibm-plex-mono/400.css';
+import 'nprogress/nprogress.css';
 import '@/styles/globals.css';
-import { GeistProvider, CssBaseline } from '@geist-ui/react';
-import { UserProvider } from '@auth0/nextjs-auth0';
-import { motion } from 'framer-motion';
-import Head from 'next/head';
-import Script from 'next/script';
-import ProgressBar from 'nextjs-progressbar';
-import PwaImages from '@/components/PwaImages';
+import { CssBaseline, GeistProvider } from '@geist-ui/react';
+import { SessionProvider } from 'next-auth/react';
 import { NextSeo } from 'next-seo';
+import type { AppProps } from 'next/app';
+import Head from 'next/head';
+import { useRouter } from 'next/router';
+import NProgress from 'nprogress';
+import { useEffect } from 'react';
+import { SWRConfig } from 'swr';
+import PwaImages from '@/components/PwaImages';
+import { fetcher } from '@/lib/api';
 
-function MyApp({ Component, pageProps, router }) {
+NProgress.configure({ showSpinner: false });
+
+const DESCRIPTION =
+  'StaticShield is the easiest way to password protect websites';
+
+export default function MyApp({
+  Component,
+  pageProps: { session, ...pageProps },
+}: AppProps) {
+  const { events } = useRouter();
+
+  useEffect(() => {
+    const start = () => NProgress.start();
+    const stop = () => NProgress.done();
+    events.on('routeChangeStart', start);
+    events.on('routeChangeComplete', stop);
+    events.on('routeChangeError', stop);
+    return () => {
+      events.off('routeChangeStart', start);
+      events.off('routeChangeComplete', stop);
+      events.off('routeChangeError', stop);
+    };
+  }, [events]);
+
   return (
-    <UserProvider>
-      {process.env.NODE_ENV !== 'development' && (
-        <Script
-          strategy='afterInteractive'
-          data-domains='staticshield.vercel.app'
-          data-website-id={process.env.NEXT_PUBLIC_ANALYTICS_ID}
-          src={process.env.NEXT_PUBLIC_ANALYTICS_URL}></Script>
-      )}
-      <Script strategy='afterInteractive' id='analytics'>
-        (function(c,l,a,r,i,t,y){'{'}
-        c[a]=c[a]||() =&gt; {'{'}(c[a].q=c[a].q||[]).push(arguments){'}'};
-        t=l.createElement(r);t.async=1;t.src=&quot;https://www.clarity.ms/tag/&quot;+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-        {'}'})(window, document, &quot;clarity&quot;, &quot;script&quot;,
-        &quot;7c9tgf3vlc&quot;);
-      </Script>
-      <Head>
-        <link rel='preconnect' href='https://vitals.vercel-insights.com/' />
-        <link rel='manifest' href='/manifest.json' />
-        <meta name='theme-color' content='#000' />
-        <meta
-          name='google-site-verification'
-          content={process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION_ID}
+    <SessionProvider session={session}>
+      <SWRConfig value={{ fetcher }}>
+        <Head>
+          <link rel='manifest' href='/manifest.json' />
+          <meta name='theme-color' content='#000' />
+        </Head>
+        <NextSeo
+          title='StaticShield'
+          description={DESCRIPTION}
+          openGraph={{
+            url: 'https://staticshield.vercel.app',
+            title: 'StaticShield',
+            description: DESCRIPTION,
+            images: [{ url: 'https://staticshield.vercel.app/ogimage.png' }],
+            site_name: 'StaticShield',
+          }}
+          twitter={{ handle: '@lalitcodes', cardType: 'summary_large_image' }}
         />
-      </Head>
-      <NextSeo
-        title='StaticShield'
-        description='StaticShield is the easiest way to password protect websites'
-        openGraph={{
-          url: 'https://staticshield.vercel.app',
-          title: 'StaticShield',
-          description:
-            'StaticShield is the easiest way to password protect websites',
-          images: [
-            {
-              url: 'https://staticshield.vercel.app/ogimage.png',
-            },
-          ],
-          site_name: 'SiteName',
-        }}
-        twitter={{
-          handle: '@lalitcodes',
-          cardType: 'summary_large_image',
-        }}
-      />
-
-      <PwaImages />
-      <motion.div
-        key={router.route}
-        initial='pageInitial'
-        animate='pageAnimate'
-        variants={{
-          pageInitial: {
-            opacity: 0,
-          },
-          pageAnimate: {
-            opacity: 1,
-          },
-        }}>
-        <ProgressBar height={3} color='#0170F3' />
+        <PwaImages />
         <GeistProvider>
           <CssBaseline />
           <Component {...pageProps} />
         </GeistProvider>
-      </motion.div>
-    </UserProvider>
+      </SWRConfig>
+    </SessionProvider>
   );
 }
-
-export default MyApp;

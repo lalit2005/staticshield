@@ -2,7 +2,7 @@ import Navbar from '@/components/Navbar';
 import { Page } from '@geist-ui/react';
 import Banner from '../public/frameworks.png';
 import Image from 'next/image';
-import RotatingText from 'react-rotating-text';
+import RotatingText from '@/components/RotatingText';
 import frameworks from '@/lib/frameworks';
 import FrameworkCard from '@/components/FrameworkCard';
 import Footer from '@/components/Footer';

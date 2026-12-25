@@ -40,7 +40,9 @@ yarn-error.log*
 
 # VSCode extensions
 .VSCodeCounter
-public/workbox-*.js.map
-public/workbox-*.js
-public/sw.js.map
-public/sw.js
+
+# local database
+*.db
+*.db-*
+
+*.tsbuildinfo

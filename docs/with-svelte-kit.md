@@ -7,13 +7,7 @@
 You should just paste a snippet in that page that you want to password protect and add a `staticshield-div`
 to the top level div. That's it. Really!
 
-<Callout type="tip">
-  If your page is very lightweight, includes no heavy javascript, and you are
-  sure that javascript runs before the HTML renders as shown in the demo video
-  below, the `staticshield-div` is not required!
-</Callout>
-
-You can find the snippet in the dashbaord under the `Svelte Kit` section
+You can find the snippet in the dashboard under the `Svelte Kit` section
 
 ![image](https://user-images.githubusercontent.com/69138026/159731987-c5504c94-d971-4d69-9f6e-3c887870e712.png)
 
@@ -21,7 +15,7 @@ And also don't forget to add `staticshield-div` class to the top level `div` of 
 
 Finally a password protected SvelteKit web page looks like
 
-```html highlight=7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25
+```html
 // src/routes/protected.svelte
 
 <script>
@@ -30,7 +24,6 @@ Finally a password protected SvelteKit web page looks like
 
 <svelte:head>
   <script
-    data-cap="<CAPTION>"
     data-site-id="<DATA-SITE-ID>"
     src="https://staticshield.vercel.app/script.js"
   />
@@ -57,7 +50,7 @@ Finally a password protected SvelteKit web page looks like
 </style>
 ```
 
-The highlighted part of code snippet is provided by StaticShield and all you have to do is just add that `staticshield-div`
+The part of the code snippet in the head is provided by StaticShield and all you have to do is just add that `staticshield-div`
 class name to the top level div.
 
 <Callout type="warning">
@@ -75,7 +68,7 @@ You will have to add the same script on the `<head>` of `public/index.html` of t
 
 A password protected Svelte app's `public/index.html` looks like
 
-```js highlight=7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22
+```js
 // src/app.html
 <!DOCTYPE html>
 <html lang="en">
@@ -83,7 +76,6 @@ A password protected Svelte app's `public/index.html` looks like
 		<meta charset="utf-8" />
 		<link rel="icon" href="/favicon.png" />
 		<script
-		data-cap="<CAPTION>"
 		data-site-id="<DATA-SITE-ID>"
 		src="https://staticshield.vercel.app/script.js"/>
 		<style>
@@ -109,5 +101,5 @@ A password protected Svelte app's `public/index.html` looks like
 ```
 
 <Callout type="tip">
-	The `<DATA-SITE-ID>` and `<CAPTION>` fields will be prefilled in the dashbaord. You will just have to copy paste 😍
+	The `<DATA-SITE-ID>` field will be prefilled in the dashboard. You will just have to copy paste 😍
 </Callout>

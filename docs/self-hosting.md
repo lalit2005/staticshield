@@ -1,84 +1,74 @@
-StaticShield can be self hosted
+StaticShield can be self hosted, using only the free plans of [Turso](https://turso.tech) (database) and
+[Vercel](https://vercel.com) (hosting). Vercel's free plan is for non-commercial use.
 
-If you're interested in having your own instance of StaticShield, follow the steps below.
+## 1. Database
 
-## Authentication
-
-Sign up to Auth0 and follow the [Getting Started steps](https://github.com/auth0/nextjs-auth0#getting-started) for `nextjs-auth0`.
-
-<Callout type="warning">
-  Don't forget to configure the Allowed Callback and Logout URLs.
-</Callout>
+Create a database in the [Turso dashboard](https://app.turso.tech), then copy its URL and create a token for it.
 
 <Accordion title='Environment variables from this step'>
-`AUTH0_SECRET`= Execute the [generate-secret](#generate-secret) command for suitable and secure strings  
-`AUTH0_BASE_URL`=  
-`AUTH0_ISSUER_BASE_URL`=  
-`AUTH0_CLIENT_ID`=  
-`AUTH0_CLIENT_SECRET`=  
+
+`TURSO_DATABASE_URL`= the URL, which starts with `libsql://`
+
+`TURSO_AUTH_TOKEN`= the token
+
 </Accordion>
 
-## Database
-
-Sign up to HarperDB and create an instance on [their Studio](https://studio.harperdb.io/sign-up).
-
-- Choose the cloud provider of your preference
-- Give the instance a name and give its credentials
-- Pick the specs for the instance - there's a free tier available
-- Review the information and confirm the instance creation
-
-<Callout type="info">
-  It can take minutes to create a HarperDB instance.
-  Stretch your legs and drink some water while you wait for it.
-</Callout>
-
-<Accordion title='Environment variables from this step'>
-`HARPERDB_URL`=  
-`HARPERDB_KEY`=
-</Accordion>
-
-## JWT Tokens
-
-StaticShield uses [JSON Web Tokens (JWT)](https://jwt.io/) and requires some environment variables to work with them. You can use the same [generate-secret](#generate-secret) command for suitable and secure strings.
-
-<Accordion title='Environment variables from this step'>
-`HASH_SECRET`=  
-`JWT_TOKEN`=  
-`TOKEN_SECRET`=  
-</Accordion>
-
-## Base URL
-
-To generate the script and all the URLs correctly, pointing to your instance, add a new environment variable called `NEXT_PUBLIC_BASE_URL` pointing to the same domain as the `AUTH0_BASE_URL` variable.
-
-<Callout type="info">
-  We don't use the same environment variable because in providers like Vercel, the variable needs to be prefixed with `NEXT_PUBLIC_` to be exposed to the front-end.
-</Callout>
-
-## Final steps
-
-Confirm that you have all these environment variables configured on your preferred provider and that you run the `build` script during deployment.
-
-```
-AUTH0_SECRET=
-AUTH0_BASE_URL=
-AUTH0_ISSUER_BASE_URL=
-AUTH0_CLIENT_ID=
-AUTH0_CLIENT_SECRET=
-HARPERDB_URL=
-HARPERDB_KEY=
-HASH_SECRET=
-JWT_TOKEN=
-TOKEN_SECRET=
-NEXT_PUBLIC_BASE_URL=
-```
-
-We can recommend hosting on [Vercel](https://vercel.com/) or [Netlify](https://www.netlify.com/). Make sure to specify the environment variables when deploying for the first time.
-
-## Commands
-
-### Generate secret
+Fork and clone the repo, put these two variables in a file called `.env.local`, and create the tables:
 
 ```sh
-node -e "console.log(crypto.randomBytes(32).toString('hex'))"
+npm install
+npm run db:setup
+```
+
+## 2. Authentication
+
+[Create a GitHub OAuth app](https://github.com/settings/developers). Set the callback URL to
+`https://<YOUR-DOMAIN>/api/auth/callback/github`.
+
+If you want Google sign-in too, create an OAuth client in the Google Cloud console with the callback URL
+`https://<YOUR-DOMAIN>/api/auth/callback/google`. Each button only appears when its variables are set.
+
+<Accordion title='Environment variables from this step'>
+
+`GITHUB_CLIENT_ID`=
+
+`GITHUB_CLIENT_SECRET`=
+
+`GOOGLE_CLIENT_ID`= (optional)
+
+`GOOGLE_CLIENT_SECRET`= (optional)
+
+</Accordion>
+
+## 3. Secrets
+
+Use a different random string for each of these. You can generate one with `openssl rand -hex 32`.
+
+<Accordion title='Environment variables from this step'>
+
+`NEXTAUTH_SECRET`= signs the sessions of the dashboard
+
+`JWT_SECRET`= signs the logins to protected sites. Changing it logs everyone out.
+
+`HASH_SECRET`= is mixed into the site passwords. Changing it makes every site password stop working.
+
+</Accordion>
+
+## 4. Deploy
+
+Import your fork into Vercel, add all the variables above, and also:
+
+`NEXTAUTH_URL`= the address of your deployment, such as `https://staticshield.vercel.app`
+
+Then deploy. The code snippets in your dashboard point to your own deployment.
+
+## Running it locally
+
+Copy `.env.example` to `.env.local` and fill in the secrets and a GitHub OAuth app with the callback URL
+`http://localhost:3000/api/auth/callback/github`. Leave the Turso variables empty to use a local file as the database.
+
+```sh
+npm install
+npm run db:setup
+npm run dev
 ```

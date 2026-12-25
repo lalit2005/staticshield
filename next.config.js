@@ -1,49 +1,27 @@
 // @ts-check
+const frameworkDocs = '/docs/features/framework-agnostic';
 
-/**
- * @type {import('next/dist/next-server/server/config').NextConfig}
- **/
-
-// @ts-ignore
-const withPWA = require('next-pwa');
-const runtimeCaching = require('next-pwa/cache');
-
-// @ts-ignore
-module.exports = withPWA({
-  pwa: {
-    dest: 'public',
-    runtimeCaching,
-  },
+/** @type {import('next').NextConfig} */
+module.exports = {
+  serverExternalPackages: [
+    '@prisma/client',
+    '@prisma/adapter-libsql',
+    '@libsql/client',
+    'libsql',
+  ],
   async redirects() {
     return [
-      {
-        source: '/signup',
-        destination: '/api/auth/login',
+      ...['/signup', '/signin'].map((source) => ({
+        source,
+        destination: '/login',
         permanent: false,
-      },
-      {
-        source: '/signin',
-        destination: '/api/auth/login',
+      })),
+      // Linked from older pages, but these guides were never written.
+      ...['react', 'preact', 'gatsby'].map((name) => ({
+        source: `/docs/with/${name}`,
+        destination: frameworkDocs,
         permanent: false,
-      },
-      {
-        source: '/login',
-        destination: '/api/auth/login',
-        permanent: false,
-      },
-      {
-        source: '/logout',
-        destination: '/api/auth/logout',
-        permanent: false,
-      },
-    ];
-  },
-  async rewrites() {
-    return [
-      {
-        source: '/docs/:slug*',
-        destination: 'https://staticshield-docs.vercel.app/:slug*',
-      },
+      })),
     ];
   },
   async headers() {
@@ -52,12 +30,9 @@ module.exports = withPWA({
         source: '/api/verify-token',
         headers: [
           { key: 'Access-Control-Allow-Origin', value: '*' },
-          {
-            key: 'Access-Control-Allow-Methods',
-            value: 'GET',
-          },
+          { key: 'Access-Control-Allow-Methods', value: 'GET' },
         ],
       },
     ];
   },
-});
+};

@@ -1,15 +1,24 @@
+import { CssBaseline } from '@geist-ui/react';
 import Document, {
-  Html,
   Head,
+  Html,
   Main,
   NextScript,
-  DocumentContext,
+  type DocumentContext,
 } from 'next/document';
 
-class MyDocument extends Document {
+export default class MyDocument extends Document {
   static async getInitialProps(ctx: DocumentContext) {
     const initialProps = await Document.getInitialProps(ctx);
-    return { ...initialProps };
+    return {
+      ...initialProps,
+      styles: (
+        <>
+          {initialProps.styles}
+          {CssBaseline.flush()}
+        </>
+      ),
+    };
   }
 
   render() {
@@ -24,5 +33,3 @@ class MyDocument extends Document {
     );
   }
 }
-
-export default MyDocument;

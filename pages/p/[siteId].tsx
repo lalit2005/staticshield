@@ -1,160 +1,146 @@
-import { Lock, ArrowRight } from '@geist-ui/react-icons';
-import { useRouter } from 'next/router';
-import NextLink from 'next/link';
+import { useToasts } from '@geist-ui/react';
+import { ArrowRight, Lock } from '@geist-ui/react-icons';
+import type { GetServerSideProps } from 'next';
+import Head from 'next/head';
 import Image from 'next/image';
+import NextLink from 'next/link';
+import { useRouter } from 'next/router';
+import { useEffect, useState, type FormEvent } from 'react';
+import { api } from '@/lib/api';
+import prisma from '@/lib/server/prisma';
 import Logo from '../../public/logo.svg';
-import { useState } from 'react';
-import axios from 'axios';
-import { Loading, Row, useToasts } from '@geist-ui/react';
-import { GetStaticPaths, GetStaticProps } from 'next';
-import { HarperDBRecord } from 'types/interfaces';
 
-export default function Site({ id, title, caption, isLoginBlocked, logoUrl }) {
+interface Props {
+  id: string;
+  title: string;
+  caption: string;
+  logoUrl: string;
+  notice: string;
+}
+
+export default function SiteLogin({
+  id,
+  title,
+  caption,
+  logoUrl,
+  notice,
+}: Props) {
   const router = useRouter();
-  const [password, setPassword] = useState<string>('');
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [_, setToast] = useToasts();
-  const [shownError, setShownError] = useState<boolean>(false);
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [, setToast] = useToasts();
+  const heading = title || 'This page is password protected';
 
-  if (isLoginBlocked) {
-    router.replace('/errors/logins-blocked');
-  }
+  useEffect(() => {
+    if (notice) setToast({ text: notice, type: 'warning' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notice]);
 
-  if (router.query?.invalidtoken == '1') {
-    setTimeout(() => {
-      !shownError &&
-        setToast({
-          text: 'The token stored in the browser has been modified by someone manually. Please login again',
-          type: 'success',
-        });
-      setShownError(true);
-    }, 1000);
-  }
-  if (router.query?.expired == '1') {
-    setTimeout(() => {
-      !shownError &&
-        setToast({
-          text: 'Your session has been expired.\n Please login again',
-          type: 'success',
-        });
-      setShownError(true);
-    }, 1000);
-  }
-
-  const handleSubmit = async (e) => {
-    if (isLoginBlocked) {
-      setToast({ text: 'Login is blocked', type: 'error' });
-      return;
-    }
-    e.preventDefault();
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
     setIsLoading(true);
     try {
-      const res = await axios.post('/api/login-to-site', {
-        password: password,
-        siteId: id,
-        siteUrl: router.query.redirecturl,
-      });
-      if (res.data) {
-        setIsLoading(false);
-      }
-      console.log(res.data);
-      if (res.data.success) {
-        const redirectUrl = new URL(router.query.redirecturl.toString());
-        redirectUrl.searchParams.set('token', res.data.token);
-        router.replace(redirectUrl);
-      }
-      if (!res.data.success) {
-        setToast({ text: res.data.message, type: 'error' });
-      }
+      const siteUrl = String(router.query.redirecturl ?? '');
+      const { token } = await api<{ token: string }>(
+        '/api/login-to-site',
+        'POST',
+        { password, siteId: id, siteUrl },
+      );
+      const redirectUrl = new URL(siteUrl);
+      redirectUrl.searchParams.set('staticshield-token', token);
+      window.location.replace(redirectUrl);
     } catch (error) {
-      setToast({
-        text: 'You have exceeded the rate limit. Try again later',
-        type: 'error',
-        delay: 5000,
-      });
+      setToast({ text: error.message, type: 'error' });
       setIsLoading(false);
     }
   };
 
   return (
-    <div>
-      <div className='w-screen h-screen max-w-md mx-auto'>
-        <div className='text-center pt-[30vh]'>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+    <div className='max-w-md min-h-screen mx-auto'>
+      <Head>
+        <title>{heading}</title>
+        <meta name='robots' content='noindex' />
+        <meta name='referrer' content='no-referrer' />
+      </Head>
+      <div className='text-center pt-[30vh]'>
+        {logoUrl && (
           <img src={logoUrl} className='mx-auto mb-8 -mt-12 h-28' alt='' />
-          <h1 className='mb-5 text-xl font-medium sm:text-2xl'>
-            {title || 'This page is password protected'}
-          </h1>
-          <form onSubmit={handleSubmit}>
-            <label htmlFor='password' hidden>
-              Enter password
-            </label>
-            <Lock className='inline-block px-2 !text-gray-400' />
-            <input
-              type='password'
-              name='password'
-              id='password'
-              autoFocus
-              placeholder='Enter password'
-              onChange={(e) => setPassword(e.target.value.toString())}
-              className='px-5 py-2 border-b border-gray-400 rounded'
+        )}
+        <h1 className='mb-5 text-xl font-medium sm:text-2xl'>{heading}</h1>
+        <form onSubmit={handleSubmit}>
+          <label htmlFor='password' hidden>
+            Enter password
+          </label>
+          <Lock className='inline-block px-2 !text-gray-400' />
+          <input
+            type='password'
+            id='password'
+            autoFocus
+            required
+            placeholder='Enter password'
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className='px-5 py-2 border-b border-gray-400 rounded'
+          />
+          <button type='submit' aria-label='Log in' disabled={isLoading}>
+            <ArrowRight
+              className={`inline-block px-3 !text-gray-500 hover:!text-gray-900 ${
+                isLoading ? 'animate-pulse' : ''
+              }`}
             />
-            <button>
-              {isLoading ? (
-                <Row className='py-[10px] w-[50px] relative bottom-2'>
-                  <Loading size='large' />
-                </Row>
-              ) : (
-                <ArrowRight className='inline-block px-3 !text-gray-500 hover:!text-gray-900' />
-              )}
-            </button>
-          </form>
-          <p className='!mt-7 text-sm text-gray-700'>{caption}</p>
-        </div>
-        <NextLink href='/'>
-          <div className='relative block mt-40 text-center cursor-pointer hover:underline bottom-4'>
-            <span className='text-gray-700'>Powered by</span>
-            <div className='!relative !inline-block !w-5 !h-5 !ml-2 !mr-1 !top-px'>
-              <Image src={Logo} alt='' />
-            </div>
-            <span className='font-medium'>StaticShield</span>
-          </div>
-        </NextLink>
+          </button>
+        </form>
+        <p className='!mt-7 text-sm text-gray-700'>{caption}</p>
       </div>
+      <NextLink
+        href='/'
+        className='flex items-center justify-center mt-40 hover:underline'
+      >
+        <span className='text-gray-700'>Powered by</span>
+        <Image src={Logo} alt='' className='w-5 h-5 ml-2 mr-1' />
+        <span className='font-medium'>StaticShield</span>
+      </NextLink>
     </div>
   );
 }
 
-export const getStaticProps: GetStaticProps = async ({ params }) => {
-  const siteId = params.siteId as string;
+// Rendered on each request, so that the owner's changes show at once.
+export const getServerSideProps: GetServerSideProps<Props> = async ({
+  params,
+  query,
+  res,
+}) => {
+  res.setHeader('Cache-Control', 'private, no-store');
 
-  const res = await fetch(process.env.HARPERDB_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Basic ${process.env.HARPERDB_KEY}`,
+  const site = await prisma.site.findUnique({
+    where: { id: String(params.siteId) },
+    select: {
+      id: true,
+      title: true,
+      cap: true,
+      logo_url: true,
+      is_login_blocked: true,
     },
-    body: JSON.stringify({
-      operation: 'sql',
-      sql: `SELECT * FROM site_schema.sites where id = "${siteId}"`,
-    }),
   });
-  const data: HarperDBRecord = (await res.json())[0];
+  if (!site) return { notFound: true };
+  if (site.is_login_blocked) {
+    return {
+      redirect: { destination: '/errors/logins-blocked', permanent: false },
+    };
+  }
 
   return {
     props: {
-      id: siteId,
-      title: data.title || '',
-      isLoginBlocked: data.is_login_blocked,
-      caption: data.cap,
-      logoUrl: data.logo_url || '',
+      id: site.id,
+      title: site.title,
+      caption: site.cap,
+      logoUrl: site.logo_url,
+      notice:
+        query.expired === '1'
+          ? 'Your session has expired. Please login again'
+          : query.invalidtoken === '1'
+            ? 'Your saved login is not valid for this page. Please login again'
+            : '',
     },
-  };
-};
-
-export const getStaticPaths: GetStaticPaths = () => {
-  return {
-    paths: [],
-    fallback: true,
   };
 };

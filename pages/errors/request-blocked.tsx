@@ -2,7 +2,7 @@ import Navbar from '@/components/Navbar';
 import { Text } from '@geist-ui/react';
 import Footer from '@/components/Footer';
 
-export default function NoScriptError() {
+export default function RequestBlockedError() {
   return (
     <div className='min-h-screen text-center'>
       <Navbar />
@@ -13,9 +13,9 @@ export default function NoScriptError() {
             <img
               className='mx-auto my-10'
               src='/staticshield.png'
-              alt='StaticShield requires Javascript'
-              width='160px'
-              height='160px'
+              alt='StaticShield'
+              width={160}
+              height={160}
             />
           </div>
           <div className='max-w-lg mx-auto'>

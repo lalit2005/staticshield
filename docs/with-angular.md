@@ -7,7 +7,7 @@
 You should just paste a snippet in that page that you want to password protect and add a `staticshield-div`
 to the top level div. That's it. Really!
 
-You can find the snippet in the dashbaord under the `Angular` section
+You can find the snippet in the dashboard under the `Angular` section
 
 ![image](https://user-images.githubusercontent.com/69138026/159734590-591dee28-11ce-44f5-a2db-9bbfbf19dcfc.png)
 
@@ -15,7 +15,7 @@ And also don't forget to add `staticshield-div` class to the top level `div` of 
 
 Finally a password protected Angular web page looks like
 
-```ts highlight=13,14,15,16,17,18,19,20,21
+```ts
 // protected.component.ts
 
 import { Component, OnInit } from '@angular/core';
@@ -33,7 +33,6 @@ export class ProtectedComponent implements OnInit {
     script.type = 'text/javascript';
     script.src = 'https://staticshield.vercel.app/script.js';
     script.dataset.siteId = '47935937-6c7d-4952-a363-b90c283f25d4';
-    script.dataset.cap = 'The password is 123test123';
 
     document.querySelector('head')?.appendChild(script);
   }
@@ -41,10 +40,10 @@ export class ProtectedComponent implements OnInit {
 ```
 
 <Callout type="tip">
-	The `<DATA-SITE-ID>` and `<CAPTION>` fields will be prefilled in the dashbaord. You will just have to copy paste 😍.
+	The `<DATA-SITE-ID>` field will be prefilled in the dashboard. You will just have to copy paste 😍.
 </Callout>
 
-The highlighted part of code snippet is provided by StaticShield and all you have to do is just add that `staticshield-div`
+The part of the code snippet in the head is provided by StaticShield and all you have to do is just add that `staticshield-div`
 class name to the top level div.
 
 <Callout type="warning">
@@ -61,7 +60,7 @@ You will have to follow the same steps above to get everything right
 
 A password protected Angular app's `app.component.ts` looks like
 
-```ts highlight=10,14,15,16,17,18,19,20
+```ts
 // src/app.component.ts
 
 import { Component, OnInit } from '@angular/core';
@@ -79,7 +78,6 @@ export class AppComponent implements OnInit {
     script.type = 'text/javascript';
     script.src = 'https://staticshield.vercel.app/script.js';
     script.dataset.siteId = '47935937-6c7d-4952-a363-b90c283f25d4';
-    script.dataset.cap = 'The password is 123test123';
 
     document.querySelector('head')?.appendChild(script);
   }

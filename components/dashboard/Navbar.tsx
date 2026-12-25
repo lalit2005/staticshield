@@ -2,18 +2,10 @@ import {
   Avatar,
   Badge,
   Button,
-  Link,
   Popover,
-  Spinner,
-  Text,
   Textarea,
-  Tooltip,
   useToasts,
 } from '@geist-ui/react';
-import { DashboardNavbarProps } from 'types/interfaces';
-import NextLink from 'next/link';
-import Image from 'next/image';
-import Logo from '../../public/staticshield.png';
 import {
   Book,
   LogOut,
@@ -22,190 +14,156 @@ import {
   Smile,
   User,
 } from '@geist-ui/react-icons';
-import { useState } from 'react';
-import useWeb3forms from 'use-web3forms';
-import { useForm } from 'react-hook-form';
+import type { Session } from 'next-auth';
+import { signOut } from 'next-auth/react';
+import NextLink from 'next/link';
+import { useRouter } from 'next/router';
+import { useState, type FormEvent, type ReactElement } from 'react';
+import Logo from '@/components/Logo';
+import { isFormEnabled, submitForm } from '@/lib/web3forms';
 
-interface FormValues {
-  feedback: string;
-  email: string;
-  name: string;
-}
+type SessionUser = Session['user'];
 
-export default function DashboardNavbar(props: DashboardNavbarProps) {
-  const [loading, setLoading] = useState<boolean>(false);
-  const [_, setToast] = useToasts();
-  const { user, isNewSiteButtonVisible } = props;
+// Geist's types only allow a string here, though it takes any element.
+const popoverContent = (element: ReactElement) => element as any;
 
-  const { register, handleSubmit, reset } = useForm<FormValues>({
-    defaultValues: {
-      email: user?.email,
-      name: user?.name,
-    },
-  });
+function FeedbackForm({ user }: { user: SessionUser }) {
+  const [feedback, setFeedback] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const [, setToast] = useToasts();
 
-  const { submit } = useWeb3forms<FormValues>({
-    apikey: process.env.NEXT_PUBLIC_WEB3FORMS_KEY,
-    onSuccess: () => {
-      setLoading(false);
+  const send = async (event: FormEvent) => {
+    event.preventDefault();
+    setIsSending(true);
+    try {
+      await submitForm({
+        subject: 'StaticShield feedback',
+        message: feedback,
+        name: user?.name || '',
+        email: user?.email || '',
+      });
+      setFeedback('');
       setToast({
         text: 'Your feedback was successfully delivered',
         type: 'success',
       });
-      reset();
-    },
-    onError: () => {
-      setLoading(false);
-      setToast({
-        text: 'Your feedback was successfully delivered',
-        type: 'success',
-      });
-    },
-  });
-
-  const avatarPopoverContent = () => {
-    return (
-      <div className='!min-w-[200px]'>
-        <Popover.Item>
-          <p className='!block font-bold'>
-            <User className='inline-block w-5 h-5 mr-3' />
-            {user?.name}
-          </p>
-        </Popover.Item>
-        <Popover.Item line />
-        <Popover.Item className='md:!hidden'>
-          <Link block href='/new' className='-mx-5'>
-            <p className='!font-bold -my-1'>
-              <PlusSquare className='inline-block w-5 h-5 mr-3' />
-              Add new site
-            </p>
-          </Link>
-        </Popover.Item>
-        <Popover.Item line className='md:!hidden' />
-        <Popover.Item>
-          <Link block href='/logout' className='-mx-5'>
-            <p className='!font-bold -my-1'>
-              <LogOut className='inline-block w-5 h-5 mr-3' />
-              Logout
-            </p>
-          </Link>
-        </Popover.Item>
-        <Popover.Item line />
-        <Popover.Item>
-          <Link block href='/support' className='font-bold'>
-            <p className='-my-1 !font-bold'>
-              <Smile className='inline-block w-5 h-5 mr-3' />
-              Support
-            </p>
-          </Link>
-        </Popover.Item>
-        <Popover.Item line />
-
-        <Popover.Item>
-          <Link block href='/docs' className='font-bold'>
-            <p className='-my-1 !font-bold'>
-              <Book className='inline-block w-5 h-5 mr-3' />
-              Docs
-            </p>
-          </Link>
-        </Popover.Item>
-      </div>
-    );
+    } catch (error) {
+      setToast({ text: error.message, type: 'error' });
+    }
+    setIsSending(false);
   };
 
-  const feedbackPopover = () => (
-    <>
-      <form
-        onSubmit={() => {
-          setLoading(true);
-          handleSubmit(submit)();
-        }}>
-        <Popover.Item>Thanks for giving feedback 😀</Popover.Item>
-        <Popover.Item>
-          <Textarea
-            {...register('feedback', {
-              required: 'Please enter a valid feedback',
-              minLength: '3',
-            })}
-          />
-        </Popover.Item>
-        <Popover.Item>
-          <Button htmlType='submit' type='secondary'>
-            {loading ? (
-              <Spinner className='relative top-1' />
-            ) : (
-              <>
-                Send Feedback <Send className='p-1' />
-              </>
-            )}
-          </Button>
-        </Popover.Item>
-      </form>
-    </>
+  return (
+    <form onSubmit={send}>
+      <Popover.Item>Thanks for giving feedback 😀</Popover.Item>
+      <Popover.Item>
+        <Textarea
+          aria-label='Feedback'
+          required
+          minLength={3}
+          value={feedback}
+          onChange={(e) => setFeedback(e.target.value)}
+        />
+      </Popover.Item>
+      <Popover.Item>
+        <Button htmlType='submit' type='secondary' loading={isSending}>
+          Send Feedback <Send className='p-1' />
+        </Button>
+      </Popover.Item>
+    </form>
   );
+}
+
+const itemClass = 'flex items-center w-full font-bold hover:text-blue-600';
+const iconClass = 'w-5 h-5 mr-3';
+
+function UserMenu({ user }: { user: SessionUser }) {
+  return (
+    <div className='!min-w-[200px]'>
+      <Popover.Item>
+        <span className='flex items-center font-bold'>
+          <User className={iconClass} />
+          {user?.name || user?.email}
+        </span>
+      </Popover.Item>
+      <Popover.Item line />
+      {[
+        { name: 'Add new site', href: '/new', Icon: PlusSquare },
+        { name: 'Support', href: '/support', Icon: Smile },
+        { name: 'Docs', href: '/docs', Icon: Book },
+      ].map(({ name, href, Icon }) => (
+        <Popover.Item key={href}>
+          <NextLink href={href} className={itemClass}>
+            <Icon className={iconClass} />
+            {name}
+          </NextLink>
+        </Popover.Item>
+      ))}
+      <Popover.Item line />
+      <Popover.Item>
+        <button
+          type='button'
+          className={itemClass}
+          onClick={() => signOut({ callbackUrl: '/' })}
+        >
+          <LogOut className={iconClass} />
+          Logout
+        </button>
+      </Popover.Item>
+    </div>
+  );
+}
+
+export default function DashboardNavbar({
+  user,
+  isNewSiteButtonVisible,
+}: {
+  user: SessionUser;
+  isNewSiteButtonVisible?: boolean;
+}) {
+  const router = useRouter();
 
   return (
-    <div className='fixed z-30 flex items-center justify-between w-full px-16 mb-12 border-b border-gray-200 bg-gray-50'>
-      <NextLink href='/dashboard'>
-        <div className='flex items-center justify-between cursor-pointer select-none'>
-          <Image src={Logo} alt='StaticShield' width='30px' height='30px' />
-          <Text b p className='ml-2 text-2xl'>
-            Static
-            <span className='px-1 bg-gray-900 rounded-md text-gray-50'>
-              Shield
-            </span>
-          </Text>
-          <span>
-            <sup className='ml-1 text-gray-500'>BETA</sup>
-          </span>
-          <Badge
-            type='success'
-            size='small'
-            className='invisible ml-2 sm:visible'>
-            <strong>DASHBOARD</strong>
-          </Badge>
-        </div>
+    <div className='fixed inset-x-0 z-30 flex items-center justify-between px-6 mb-12 border-b border-gray-200 sm:px-16 bg-gray-50'>
+      <NextLink href='/dashboard' className='flex items-center select-none'>
+        <Logo />
+        <Badge type='success' size='small' className='!hidden ml-2 sm:!block'>
+          <strong>DASHBOARD</strong>
+        </Badge>
       </NextLink>
-      <div className='absolute right-48'>
-        <div className='flex items-center justify-between'>
-          <Popover content={feedbackPopover} className='invisible sm:visible'>
-            <Button size='small' auto className='!cursor-text mr-3'>
+      <div className='flex items-center gap-3'>
+        {isFormEnabled && (
+          <Popover
+            content={popoverContent(<FeedbackForm user={user} />)}
+            className='!hidden sm:!block'
+          >
+            <Button size='small' auto>
               Feedback
             </Button>
           </Popover>
-          {isNewSiteButtonVisible && (
-            <Tooltip
-              text='Password protect a new website'
-              placement='leftStart'
-              enterDelay={200}
-              type='dark'>
-              <NextLink href='/new'>
-                <Button
-                  size='small'
-                  auto
-                  type='default'
-                  className='flex items-center justify-center invisible mr-3 sm:visible'>
-                  <PlusSquare className='mt-1 -mx-2' />
-                </Button>
-              </NextLink>
-            </Tooltip>
-          )}
-          <div className='-mt-2'>
-            <Popover content={avatarPopoverContent} placement='leftStart'>
-              <Tooltip
-                text={user?.email}
-                type='dark'
-                className='!-my-5'
-                placement='leftStart'>
-                <Avatar
-                  src={user?.picture}
-                  size='small'
-                  className='cursor-pointer'
-                />
-              </Tooltip>
-            </Popover>
-          </div>
-        </div>
+        )}
+        {isNewSiteButtonVisible && (
+          <Button
+            size='small'
+            auto
+            title='Password protect a new website'
+            className='!hidden sm:!inline-flex items-center'
+            onClick={() => router.push('/new')}
+          >
+            New site
+          </Button>
+        )}
+        <Popover
+          content={popoverContent(<UserMenu user={user} />)}
+          placement='bottomEnd'
+        >
+          <Avatar
+            src={user?.image || '/staticshield-100x100.png'}
+            alt='Account menu'
+            size='small'
+            className='cursor-pointer'
+          />
+        </Popover>
       </div>
     </div>
   );

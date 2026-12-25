@@ -4,22 +4,16 @@
 
 ## Protect a single page
 
-Nextjs 11 was released very recently and its brand new `<Script />` tag just works seamlessly with StaticShield.
+The `<Script />` tag of Nextjs 11 and above works seamlessly with StaticShield.
 But if you cannot upgrade your website/web app to the latest version of Nextjs, it's fine! StaticShield works with
 previous versions of Nextjs too!
 
 You should just paste a snippet in that page that you want to password protect and add a `staticshield-div`
 to the top level div. That's it. Really!
 
-<Callout type="info">
-  If your page is very lightweight, includes no heavy javascript, and you are
-  sure that javascript runs before the HTML renders as shown in the demo video
-  below, the `staticshield-div` is not required!
-</Callout>
-
 <Loom url="https://www.loom.com/share/d591d8f7bc784fc89240993e660f6898" title="StaticShield + Next.js demo" />
 
-You can find the snippet in the dashbaord under the `Nextjs(<v11)` section
+You can find the snippet in the dashboard under the `Nextjs(<v11)` section
 
 ![image](https://user-images.githubusercontent.com/69138026/159728134-f40bd0ff-b287-4a40-a7fe-447a1556c5b3.png)
 
@@ -31,7 +25,7 @@ And also don't forget to add `staticshield-div` class to the top level `div` of 
 
 Finally a password protected Nextjs web page looks like
 
-```js highlight=10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26
+```js
 // pages/secret-page.js
 
 import Head from 'next/head';
@@ -43,7 +37,6 @@ export default function Home() {
       <Head>
         <script
           src="https://staticshield.vercel.app/script.js"
-          data-cap='<CAPTION>'
           data-site-id='<DATA-SITE-ID>'
           strategy="beforeInteractive"
         />
@@ -73,11 +66,11 @@ export default Page
   The CSS part in the snippet can be added to the `styles/global.css` too
 </Callout>
 
-The highlighted part of code snippet is provided by StaticShield and all you have to do is just add that `staticshield-div`
+The part of the code snippet in the head is provided by StaticShield and all you have to do is just add that `staticshield-div`
 class name to the top level div.
 
 <Callout type="tip">
-	The `<DATA-SITE-ID>` and `<CAPTION>` fields will be prefilled in the dashbaord. You will just have to copy paste 😍
+	The `<DATA-SITE-ID>` field will be prefilled in the dashboard. You will just have to copy paste 😍
 </Callout>
 
 <Callout type="warning">
@@ -94,7 +87,7 @@ You will have to follow the same steps above to get everything right
 
 A password protected Nextjs app's `_app.js` looks like
 
-```js highlight=10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26
+```js
 // pages/_app.js
 
 import '../styles/globals.css';
@@ -106,7 +99,6 @@ function MyApp({ Component, pageProps }) {
       <Head>
         <script
           src='https://staticshield.vercel.app/script.js'
-          data-cap='<CAPTION>'
           data-site-id='<DATA-SITE-ID>'
           strategy='beforeInteractive'
         />

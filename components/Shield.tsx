@@ -5,7 +5,8 @@ export default function Shield() {
       className='w-6 h-6'
       fill='none'
       viewBox='0 0 24 24'
-      stroke='currentColor'>
+      stroke='currentColor'
+    >
       <path
         strokeLinecap='round'
         strokeLinejoin='round'

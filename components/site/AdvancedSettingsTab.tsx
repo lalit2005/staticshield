@@ -1,166 +1,110 @@
-import {
-  Card,
-  Text,
-  Input,
-  Button,
-  Code,
-  Toggle,
-  Modal,
-  useModal,
-  useToasts,
-} from '@geist-ui/react';
-import { useEffect, useState } from 'react';
+import { Code, Input, Modal, Text, Toggle, useToasts } from '@geist-ui/react';
 import { useRouter } from 'next/router';
-import { HarperDBRecord } from 'types/interfaces';
-import blockLogins from '@/lib/blockLogins';
-import { mutate } from 'swr';
-import deleteSite from '@/lib/deleteSite';
+import { useState } from 'react';
+import type { SiteRecord } from 'types/interfaces';
+import { api } from '@/lib/api';
+import type { SiteUpdate } from '@/lib/siteSchema';
+import SettingCard from './SettingCard';
 
-const AdvancedSettingsTab: React.FC<{ siteData: HarperDBRecord }> = ({
-  siteData,
-}) => {
-  const { setVisible, bindings } = useModal();
-  const [disableDeleteButton, setDisableDeleteButton] = useState(true);
-  const [siteNameDeletingInput, setSiteNameDeletingInput] = useState('');
-  const [isBlocked, setIsBlocked] = useState(siteData.is_login_blocked);
-  const [_, setToast] = useToasts();
+const AdvancedSettingsTab: React.FC<{
+  site: SiteRecord;
+  update: (data: SiteUpdate) => Promise<void>;
+}> = ({ site, update }) => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [typedName, setTypedName] = useState('');
+  const [isBlocked, setIsBlocked] = useState(site.is_login_blocked);
+  const [, setToast] = useToasts();
   const router = useRouter();
 
-  useEffect(() => {
-    if (siteNameDeletingInput === siteData.site_name) {
-      setDisableDeleteButton(false);
-    } else {
-      setDisableDeleteButton(true);
+  const saveBlocked = async () => {
+    try {
+      await update({ is_login_blocked: isBlocked });
+      setToast(
+        isBlocked
+          ? { text: 'Logins blocked successfully', type: 'warning' }
+          : { text: 'Logins enabled successfully', type: 'success' },
+      );
+    } catch (error) {
+      setToast({ text: error.message, type: 'error' });
     }
-  }, [siteData.site_name, siteNameDeletingInput]);
+  };
+
+  const deleteSite = async () => {
+    try {
+      await api(`/api/sites/${site.id}`, 'DELETE');
+      setToast({
+        text: `Successfully deleted ${site.site_name}`,
+        type: 'success',
+      });
+      router.replace('/dashboard');
+    } catch (error) {
+      setToast({ text: error.message, type: 'error' });
+    }
+  };
 
   return (
     <div>
-      <Card className='!mt-10'>
-        <Text className='text-xl font-bold'>Block logins</Text>
-        <Text p>
-          Block logins temporarily. Existing logged in users will lose access to
-          website once after the <Code>Login expiration time </Code> finishes
-        </Text>
-        <Text>
-          The <Code>login expiration time </Code> can be changed in{' '}
-          <Code> General Settings Tab </Code>
-        </Text>
-        <span>
-          Allow logins
-          <Toggle
-            size='large'
-            className='mx-3'
-            initialChecked={siteData?.is_login_blocked}
-            onChange={(e) => {
-              setIsBlocked(e.target.checked);
-            }}
-          />
-          Block logins
-        </span>
-        <Card.Footer className='!bg-warmgray-100'>
-          <div className='flex items-center justify-between w-full'>
-            <div>
-              <Text>Please use 48 characters at maximum</Text>
-            </div>
-            <div>
-              <Button
-                size='small'
-                type='secondary'
-                auto
-                onClick={async () => {
-                  console.log(isBlocked);
-                  const res = await blockLogins(isBlocked, siteData?.id);
-                  if (isBlocked && res.success) {
-                    setToast({
-                      text: 'Logins blocked successfully',
-                      type: 'warning',
-                    });
-                  } else if (!isBlocked && res.success) {
-                    setToast({
-                      text: 'Logins enabled successfully',
-                      type: 'success',
-                    });
-                  } else {
-                    setToast({
-                      text: 'An unexpected error occured',
-                      type: 'error',
-                    });
-                  }
-                  mutate(
-                    '/api/get-site-from-site-id/?siteId=' + siteData?.id,
-                    { ...siteData, is_login_blocked: isBlocked },
-                    false
-                  );
-                }}>
-                Save
-              </Button>
-            </div>
-          </div>
-        </Card.Footer>
-      </Card>
-      <Card className='!mt-10 !border !border-red-500'>
-        <Text className='text-xl font-bold'>Delete site</Text>
-        <Text p>
-          <span className='text-red-500'>Permanently remove</span> this website
-          and all of its contents from the StaticShield. This action is not
-          reversible, so please continue with caution.
-        </Text>
-        <Text>
-          Also do not forget to remove StaticShield&apos;s code from your
-          website.
-        </Text>
-        <Card.Footer className='!bg-warmgray-100'>
-          <div className='flex items-center justify-between w-full'>
-            <div>
-              <Text>This action is irreversible</Text>
-            </div>
-            <div>
-              <Button
-                size='small'
-                type='error'
-                auto
-                onClick={() => setVisible(true)}>
-                Delete permanantely
-              </Button>
-            </div>
-          </div>
-        </Card.Footer>
-      </Card>
-      <Modal {...bindings}>
+      <SettingCard
+        title='Block logins'
+        description={
+          <>
+            Block new logins temporarily. People who are already logged in keep
+            access until their login expires. The{' '}
+            <Code>Login expiration time</Code> can be changed in the General
+            tab.
+          </>
+        }
+        hint='Takes effect immediately'
+        action='Save'
+        onAction={saveBlocked}
+      >
+        Allow logins
+        <Toggle
+          size='large'
+          className='mx-3'
+          initialChecked={site.is_login_blocked}
+          onChange={(e) => setIsBlocked(e.target.checked)}
+        />
+        Block logins
+      </SettingCard>
+      <SettingCard
+        className='!border !border-red-500'
+        title='Delete site'
+        description={
+          <>
+            <span className='text-red-500'>Permanently remove</span> this
+            website from StaticShield. Nobody will be able to log in to it
+            anymore, so remember to remove StaticShield&apos;s code from your
+            website.
+          </>
+        }
+        hint='This action is irreversible'
+        action='Delete permanently'
+        actionType='error'
+        onAction={() => setIsModalOpen(true)}
+      />
+      <Modal open={isModalOpen} onClose={() => setIsModalOpen(false)}>
         <Modal.Title>Delete site</Modal.Title>
         <Modal.Subtitle>
           This deletion process cannot be reversed
         </Modal.Subtitle>
         <Modal.Content>
-          Enter <Code>{siteData.site_name}</Code> to continue
+          <Text>
+            Enter <Code>{site.site_name}</Code> to continue
+          </Text>
           <Input
             width='100%'
-            className='my-3 mt-5'
             label='Name of site →'
-            onChange={(e) => setSiteNameDeletingInput(e.target.value)}
-            onPaste={(e) => e.preventDefault()}
+            onChange={(e) => setTypedName(e.target.value)}
           />
         </Modal.Content>
-        <Modal.Action passive onClick={() => setVisible(false)}>
+        <Modal.Action passive onClick={() => setIsModalOpen(false)}>
           Cancel
         </Modal.Action>
         <Modal.Action
-          type='error'
-          onClick={() => {
-            deleteSite(siteData.id)
-              .then(() => {
-                router.replace('/dashboard/?mutate=1');
-                setToast({
-                  text: `Successfully deleted ${siteData?.site_name}`,
-                  type: 'success',
-                });
-              })
-              .catch(() =>
-                setToast({ text: 'An unexpected error occured', type: 'error' })
-              );
-          }}
-          disabled={disableDeleteButton}>
+          onClick={deleteSite}
+          disabled={typedName !== site.site_name}
+        >
           Delete
         </Modal.Action>
       </Modal>

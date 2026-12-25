@@ -20,4 +20,4 @@ Some of the frameworks you can currently find in the repo are
 - Preact (_In progress_)
 
 If you don't find your favourite framework in the docs, just drop a word
-[here](https://staticshield.vercel.app/contact). Or follow along to get it right yourself (it's really really easy).
+[here](https://github.com/Lalit2005/staticshield/issues/new). Or follow along to get it right yourself (it's really really easy).

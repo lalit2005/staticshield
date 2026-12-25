@@ -1,10 +1,6 @@
-interface NavBarProps {
-  feature: string;
-  children: JSX.Element;
-}
+import type { FeatureProps } from 'types/interfaces';
 
-export default function FeatureCard(props: NavBarProps) {
-  const { feature, children } = props;
+export default function FeatureCard({ feature, children }: FeatureProps) {
   return (
     <div className='max-w-[420px] mx-auto'>
       <div className='flex flex-col items-center justify-between px-6 py-2 my-4 bg-white rounded shadow'>

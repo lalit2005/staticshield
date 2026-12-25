@@ -20,7 +20,7 @@ You will have to add that script on the `<head>` of `public/index.html` of the V
 
 A password protected Vue app's `public/index.html` looks like
 
-```js highlight=11,12,13,14,15,16,17,18,19,20,21,22,23,24,25
+```js
 // public/index.html
 
 <!DOCTYPE html>
@@ -34,7 +34,6 @@ A password protected Vue app's `public/index.html` looks like
     <script
       src="https://staticshield.vercel.app/script.js"
       data-site-id="<DATA-SITE-ID>"
-      data-cap="<CAPTION>"
     ></script>
     <style>
       .staticshield-div {
@@ -63,5 +62,5 @@ A password protected Vue app's `public/index.html` looks like
 ```
 
 <Callout type="tip">
-	The `<DATA-SITE-ID>` and `<CAPTION>` fields will be prefilled in the dashbaord. You will just have to copy paste 😍
+	The `<DATA-SITE-ID>` field will be prefilled in the dashboard. You will just have to copy paste 😍
 </Callout>

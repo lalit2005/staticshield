@@ -1,103 +1,79 @@
 import {
-  Text,
-  Page,
-  Input,
-  Divider,
-  Textarea,
-  Link,
-  Note,
   Button,
-  useModal,
-  Modal,
-  useToasts,
+  Divider,
+  Input,
+  Note,
+  Page,
+  Text,
+  Textarea,
 } from '@geist-ui/react';
-import DashboardNavbar from '@/components/dashboard/Navbar';
-import { withPageAuthRequired } from '@auth0/nextjs-auth0';
-import { useForm } from 'react-hook-form';
-import { NewSiteFormValues } from 'types/interfaces';
-import checkIsGoodPassword from '@/lib/validatePassword';
-import { useEffect, useState } from 'react';
-import handleNewSite from '@/lib/handleNewSite';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import type { SiteRecord } from 'types/interfaces';
+import DashboardNavbar from '@/components/dashboard/Navbar';
+import withAuth from '@/components/withAuth';
+import { api } from '@/lib/api';
+import { newSiteSchema, type NewSite } from '@/lib/siteSchema';
 
-export default withPageAuthRequired(function New({ user }) {
+const ErrorMessage = ({ children }: { children?: string }) =>
+  children ? (
+    <p className='px-3 py-1 text-base text-red-500 border border-red-600 rounded max-w-[384px]'>
+      {children}
+    </p>
+  ) : null;
+
+const check = (name: keyof NewSite) => (value: unknown) => {
+  const result = newSiteSchema.shape[name].safeParse(value);
+  return result.success || result.error.issues[0].message;
+};
+
+export default withAuth(function New({ user }) {
   const router = useRouter();
-
-  const showErrorMessage = (message: string) => {
-    return (
-      <p className='px-3 py-1 text-base text-red-500 border border-red-600 rounded max-w-[384px]'>
-        {message}
-      </p>
-    );
-  };
-
-  const [warningMessage, setWarningMessage] = useState(
-    "That's a very weak password!"
-  );
-  const [description, setDescription] = useState('');
-
-  useEffect(() => {
-    router.prefetch('/dashboard');
-    setDescription(router.query?.desc?.toString() || '');
-  }, [router]);
-
-  const { setVisible, bindings } = useModal();
-  const [_, setToast] = useToasts();
-
+  const [serverError, setServerError] = useState('');
   const {
     register,
     handleSubmit,
-    formState: { errors },
-  } = useForm<NewSiteFormValues>({
-    defaultValues: {
-      site_name: router.query?.name?.toString() || '',
-      site_url: router.query?.url?.toString() || '',
-    },
-  });
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<NewSite>({ defaultValues: { max_login_duration: 7 } });
 
-  const onSubmit = async (data: NewSiteFormValues) => {
-    if (data.site_url.includes(' ') || data.site_url.includes('	')) {
-      setToast({
-        text: "Website's URL is invalid, it should not contain spaces or tabs",
-        type: 'error',
-      });
-      return;
-    }
-    const result = checkIsGoodPassword(data.password);
-    if (!result.isGoodPassword) {
-      setWarningMessage(result.message);
-      setVisible(true);
-      return;
-    }
-    const siteCreated = await handleNewSite({
-      ...data,
-      site_desc: description,
-    });
-    if (siteCreated.success === true) {
-      if (
-        router.query?.name?.toString() &&
-        router.query?.url?.toString() &&
-        router.query?.desc?.toString()
-      ) {
-        // alert(JSON.stringify(siteCreated?.data, null, 2));
-        router.push(
-          `/site/${
-            siteCreated?.data?.inserted_hashes[0]
-          }/?code=yes&redirect=https://pagely.site/password-protecting/${router.query?.id?.toString()}`
-        );
+  const { name, url, desc, id } = router.query;
+
+  // Pagely links here with the details of the site to protect.
+  useEffect(() => {
+    if (name) setValue('site_name', String(name));
+    if (url) setValue('site_url', String(url));
+    if (desc) setValue('site_desc', String(desc));
+  }, [name, url, desc, setValue]);
+
+  const onSubmit = async (data: NewSite) => {
+    setServerError('');
+    try {
+      const site = await api<SiteRecord>('/api/sites', 'POST', data);
+      if (name && url && id) {
+        router.push({
+          pathname: `/site/${site.id}`,
+          query: {
+            code: 'yes',
+            redirect: `https://pagely.site/password-protecting/${encodeURIComponent(String(id))}`,
+          },
+        });
       } else {
-        router.push('/dashboard/?mutate=1');
+        router.push(`/site/${site.id}`);
       }
+    } catch (error) {
+      setServerError(error.message);
     }
   };
 
   return (
     <div>
-      <DashboardNavbar
-        user={user}
-        isNewSiteButtonVisible={false}
-        isDashboardBadgeVisible={false}
-      />
+      <Head>
+        <title>Add new site | StaticShield</title>
+      </Head>
+      <DashboardNavbar user={user} />
       <Page className='!pt-28'>
         <Text h1>Add new site</Text>
         <Text type='secondary'>
@@ -112,30 +88,21 @@ export default withPageAuthRequired(function New({ user }) {
             <Input
               placeholder="Acme's employee register"
               width='80%'
-              {...register('site_name', {
-                required: true,
-                minLength: 2,
-                maxLength: 48,
-              })}>
+              {...register('site_name', { validate: check('site_name') })}
+            >
               Name of site
             </Input>
-            {errors.site_name &&
-              showErrorMessage(
-                'Site name should be at least 2 characters long and 48 characters at most'
-              )}
+            <ErrorMessage>{errors.site_name?.message}</ErrorMessage>
             <Divider />
             <Input
               placeholder='acme.com'
               label='https://'
               width='80%'
-              {...register('site_url', {
-                required: true,
-                pattern:
-                  /^(?:https?:\/\/)?(?:www\.)?[\w-]+\.(?:[a-zA-Z]{2,}|[a-zA-Z]{2,}\.[a-zA-Z]{2,})$/,
-              })}>
+              {...register('site_url', { validate: check('site_url') })}
+            >
               URL of site
             </Input>
-            {errors.site_url && showErrorMessage('Please enter a valid URL')}
+            <ErrorMessage>{errors.site_url?.message}</ErrorMessage>
             <Divider />
             <Text type='secondary'>
               A short description for your site (optional)
@@ -143,80 +110,49 @@ export default withPageAuthRequired(function New({ user }) {
             <Textarea
               placeholder='Acme helps grow your product...'
               width='80%'
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              {...register('site_desc', { validate: check('site_desc') })}
             />
-            {errors.site_desc &&
-              showErrorMessage('Please enter a valid description')}
+            <ErrorMessage>{errors.site_desc?.message}</ErrorMessage>
             <Divider />
             <Input
-              placeholder="Acme's employee register"
+              placeholder='Sign in to view employee details'
               width='80%'
-              {...register('cap', {
-                min: 2,
-                max: 28,
-              })}>
+              {...register('cap', { validate: check('cap') })}
+            >
               A caption to be displayed on login page (optional)
             </Input>
-            {errors.cap &&
-              showErrorMessage(
-                'Site name should be at least 2 characters long and 48 characters at most'
-              )}
+            <ErrorMessage>{errors.cap?.message}</ErrorMessage>
             <Divider />
             <Input.Password
               placeholder='••••••••••'
               width='80%'
-              className='mr-5'
-              {...register('password', {
-                required: true,
-                minLength: 8,
-                maxLength: 50,
-              })}>
+              autoComplete='new-password'
+              crossOrigin={undefined}
+              {...register('password', { validate: check('password') })}
+            >
               Password for your website. Keep it at least 8 characters long
             </Input.Password>
-            {errors.password &&
-              showErrorMessage(
-                'Password should be at least 8 characters long and 50 characters at most'
-              )}
-
+            <ErrorMessage>{errors.password?.message}</ErrorMessage>
             <Divider />
-
             <Input
-              placeholder='7'
-              initialValue='7'
               labelRight='days'
               type='number'
-              className='my-3 text-left'
-              {...register('expiration_days', {
-                required: true,
+              {...register('max_login_duration', {
                 valueAsNumber: true,
-                min: 1,
-                max: 365,
-              })}>
-              Login expiration time.{' '}
-              <Link color icon target='__blank'>
-                Learn more
-              </Link>
+                validate: check('max_login_duration'),
+              })}
+            >
+              Login expiration time
             </Input>
-            {errors.expiration_days &&
-              showErrorMessage(
-                'Value of days should be more than 1 and less than 365'
-              )}
+            <ErrorMessage>{errors.max_login_duration?.message}</ErrorMessage>
             <Divider />
-            <Button type='success' htmlType='submit'>
+            <ErrorMessage>{serverError}</ErrorMessage>
+            <Button type='success' htmlType='submit' loading={isSubmitting}>
               Add site
             </Button>
           </form>
         </div>
       </Page>
-      <Modal {...bindings}>
-        <Modal.Title>
-          <h3 className='!text-red-600 text-2xl -mb-5'>Warning</h3>
-        </Modal.Title>
-        <Modal.Content>
-          <p>{warningMessage}</p>
-        </Modal.Content>
-      </Modal>
     </div>
   );
 });
